@@ -1,0 +1,136 @@
+{% extends "notification/base.html" %}
+{% load static %}
+{% block title %}Dashboard · PulseNotify{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Left Column: Notification Inbox -->
+    <section class="card inbox-card">
+        <div class="card-header">
+            <div>
+                <h1>Notification Center</h1>
+                <p class="muted">
+                    <span id="summary-unread">{{ unread_count }}</span> unread ·
+                    <span id="summary-total">0</span> total
+                </p>
+            </div>
+            <div class="header-actions">
+                <button id="btn-mark-all-read" class="btn btn-secondary btn-sm" type="button">Mark all read</button>
+                <button id="btn-clear-read" class="btn btn-ghost btn-sm" type="button">Clear read</button>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <div class="tabs" role="tablist">
+                <button class="tab active" data-filter="all" type="button">All</button>
+                <button class="tab" data-filter="unread" type="button">Unread</button>
+                <button class="tab" data-filter="read" type="button">Read</button>
+            </div>
+
+            <select id="level-filter" class="select-sm" aria-label="Filter by level">
+                <option value="">All levels</option>
+                {% for value, label in levels %}
+                <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div id="notification-list" class="notification-list">
+            <div class="empty-state">Loading notifications...</div>
+        </div>
+    </section>
+
+    <!-- Right Column: Real-Time Composer -->
+    <aside class="card composer-card">
+        <div class="card-header">
+            <div>
+                <h2>Send Notification</h2>
+                <p class="muted">Trigger a live notification to test real-time delivery.</p>
+            </div>
+        </div>
+
+        <div class="presets">
+            <span class="presets-label">Quick presets:</span>
+            <div class="preset-buttons">
+                <button type="button" class="chip" data-preset="deploy">Deploy Success</button>
+                <button type="button" class="chip" data-preset="mention">Team Mention</button>
+                <button type="button" class="chip" data-preset="warning">Usage Warning</button>
+                <button type="button" class="chip" data-preset="error">Build Failed</button>
+            </div>
+        </div>
+
+        <form id="send-form" class="stack">
+            <div class="field">
+                <label for="send-recipient">Recipient</label>
+                <select id="send-recipient" name="recipient">
+                    <option value="self">Myself ({{ user.username }})</option>
+                    <option value="all">All active users (Broadcast)</option>
+                    {% for u in users %}
+                        {% if u.id != user.id %}
+                        <option value="{{ u.id }}">{{ u.username }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="send-title">Title</label>
+                <input id="send-title" name="title" type="text" maxlength="160" placeholder="e.g. New comment on your post" required />
+            </div>
+
+            <div class="field">
+                <label for="send-message">Message</label>
+                <textarea id="send-message" name="message" rows="3" placeholder="Write the notification details..." required></textarea>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="send-level">Level</label>
+                    <select id="send-level" name="level">
+                        {% for value, label in levels %}
+                        <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="send-category">Category</label>
+                    <select id="send-category" name="category">
+                        {% for value, label in categories %}
+                        <option value="{{ value }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="send-action-url">Action URL <span class="muted">(optional)</span></label>
+                <input id="send-action-url" name="action_url" type="text" placeholder="https://example.com/item/42" />
+            </div>
+
+            <div id="composer-feedback" class="feedback hidden"></div>
+
+            <button id="send-submit" type="submit" class="btn btn-primary btn-full">
+                Send Notification
+            </button>
+        </form>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.PULSENOTIFY_CONFIG = {
+        csrfToken: "{{ csrf_token }}",
+        endpoints: {
+            list: "{% url 'api_notifications_list' %}",
+            send: "{% url 'api_notifications_send' %}",
+            readAll: "{% url 'api_notifications_read_all' %}",
+            clearRead: "{% url 'api_notifications_clear_read' %}",
+            readTemplate: "/api/notifications/__ID__/read/",
+            deleteTemplate: "/api/notifications/__ID__/delete/"
+        }
+    };
+</script>
+<script src="{% static 'inAppnotification/js/notifications.js' %}"></script>
+{% endblock %}

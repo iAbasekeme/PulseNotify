@@ -1,0 +1,54 @@
+{% extends "notification/base.html" %}
+{% block title %}Sign up · PulseNotify{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="auth-header">
+            <div class="brand brand-lg">
+                <span class="brand-dot"></span>
+                <span>PulseNotify</span>
+            </div>
+            <h1>Create your account</h1>
+            <p class="muted">Get your own live notification feed in seconds.</p>
+        </div>
+
+        {% if form.errors %}
+        <div class="alert alert-error">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" class="stack">
+            {% csrf_token %}
+            <div class="field">
+                <label for="id_username">Username</label>
+                <input id="id_username" type="text" name="username" autofocus required autocomplete="username" value="{{ form.username.value|default:'' }}" />
+            </div>
+
+            <div class="field">
+                <label for="id_password1">Password</label>
+                <input id="id_password1" type="password" name="password1" required autocomplete="new-password" />
+            </div>
+
+            <div class="field">
+                <label for="id_password2">Confirm password</label>
+                <input id="id_password2" type="password" name="password2" required autocomplete="new-password" />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Create account</button>
+        </form>
+
+        <p class="auth-footer muted">
+            Already have an account? <a href="{% url 'login' %}">Log in</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

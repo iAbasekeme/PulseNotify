@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}PulseNotify{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'inAppnotification/css/app.css' %}" />
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="{% url 'dashboard' %}" class="brand">
+                <span class="brand-dot"></span>
+                <span>PulseNotify</span>
+            </a>
+
+            <div class="nav-right">
+                <span id="ws-status" class="ws-pill ws-connecting" title="Real-time WebSocket status">
+                    <span class="ws-indicator"></span>
+                    <span class="ws-label">Connecting</span>
+                </span>
+
+                <div class="bell-wrapper">
+                    <button id="bell-button" class="icon-btn" type="button" aria-label="Notifications" aria-expanded="false">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <span id="nav-unread-badge" class="badge {% if not unread_count %}hidden{% endif %}">
+                            {{ unread_count|default:0 }}
+                        </span>
+                    </button>
+
+                    <div id="bell-dropdown" class="dropdown hidden">
+                        <div class="dropdown-header">
+                            <strong>Recent Notifications</strong>
+                            <button id="dropdown-read-all" class="link-btn" type="button">Mark all read</button>
+                        </div>
+                        <div id="dropdown-list" class="dropdown-list">
+                            <p class="empty-mini">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="user-chip">
+                    <span class="avatar">{{ user.username|slice:":1"|upper }}</span>
+                    <span class="username">{{ user.username }}</span>
+                </div>
+
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+                </form>
+            </div>
+        </div>
+    </header>
+    {% endif %}
+
+    <main class="main-container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

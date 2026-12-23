@@ -1,0 +1,42 @@
+{% extends "notification/base.html" %}
+{% block title %}Log in · PulseNotify{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="auth-header">
+            <div class="brand brand-lg">
+                <span class="brand-dot"></span>
+                <span>PulseNotify</span>
+            </div>
+            <h1>Welcome back</h1>
+            <p class="muted">Sign in to view and send real-time in-app notifications.</p>
+        </div>
+
+        {% if form.errors %}
+        <div class="alert alert-error">
+            Invalid username or password. Please try again.
+        </div>
+        {% endif %}
+
+        <form method="post" class="stack">
+            {% csrf_token %}
+            <div class="field">
+                <label for="id_username">Username</label>
+                <input id="id_username" type="text" name="username" autofocus required autocomplete="username" value="{{ form.username.value|default:'' }}" />
+            </div>
+
+            <div class="field">
+                <label for="id_password">Password</label>
+                <input id="id_password" type="password" name="password" required autocomplete="current-password" />
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Log in</button>
+        </form>
+
+        <p class="auth-footer muted">
+            Don't have an account? <a href="{% url 'signup' %}">Create one</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
