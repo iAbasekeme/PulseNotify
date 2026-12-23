@@ -1,6 +1,6 @@
-# PulseNotify
+# ⚡ PulseNotify — Real-Time In-App Notification Engine
 
-A real-time in-app notification system built with **Django 5**, **Django Channels 4**, and **Daphne**.
+> Instant, persistent, user-scoped in-app notifications powered by **Django 5**, **Django Channels 4**, and **Daphne**.
 
 ## Features
 - **Persistent Notifications**: Stored in Django ORM (`Notification` model) with severity levels (`info`, `success`, `warning`, `error`), categories (`system`, `message`, `mention`, `alert`), read/unread tracking, optional sender (`actor`), and action links.
