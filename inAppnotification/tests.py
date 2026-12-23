@@ -120,7 +120,11 @@ class NotificationAPITests(TestCase):
 
 class NotificationWebSocketTests(TransactionTestCase):
     async def test_unauthenticated_websocket_is_rejected(self):
-        communicator = WebsocketCommunicator(application, '/ws/notifications/')
+        communicator = WebsocketCommunicator(
+            application,
+            '/ws/notifications/',
+            headers=[(b'origin', b'http://localhost')],
+        )
         connected, close_code = await communicator.connect()
         self.assertFalse(connected)
         self.assertEqual(close_code, 4401)
@@ -130,8 +134,17 @@ class NotificationWebSocketTests(TransactionTestCase):
             username='ws_user',
             password='password123',
         )
-        communicator = WebsocketCommunicator(application, '/ws/notifications/')
-        communicator.scope['user'] = user
+        await sync_to_async(self.client.login)(username='ws_user', password='password123')
+        session_cookie = self.client.cookies['sessionid'].value
+
+        communicator = WebsocketCommunicator(
+            application,
+            '/ws/notifications/',
+            headers=[
+                (b'origin', b'http://localhost'),
+                (b'cookie', f'sessionid={session_cookie}'.encode('ascii')),
+            ],
+        )
 
         connected, _ = await communicator.connect()
         self.assertTrue(connected)
